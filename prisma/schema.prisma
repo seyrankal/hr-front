@@ -1,0 +1,41 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model NodeType {
+  id        String    @id @default(uuid())
+  name      String    @unique
+  color     String    @default("#3B82F6")
+  icon      String    @default("folder")
+  sortOrder Int       @default(0) @map("sort_order")
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  nodes     OrgNode[]
+
+  @@map("node_types")
+}
+
+model OrgNode {
+  id         String    @id @default(uuid())
+  name       String
+  code       String?
+  nodeTypeId String    @map("node_type_id")
+  nodeType   NodeType  @relation(fields: [nodeTypeId], references: [id])
+  parentId   String?   @map("parent_id")
+  parent     OrgNode?  @relation("OrgNodeTree", fields: [parentId], references: [id], onDelete: Cascade)
+  children   OrgNode[] @relation("OrgNodeTree")
+  sortOrder  Int       @default(0) @map("sort_order")
+  depth      Int       @default(0)
+  metadata   Json?
+  createdAt  DateTime  @default(now()) @map("created_at")
+  updatedAt  DateTime  @updatedAt @map("updated_at")
+
+  @@index([parentId])
+  @@index([nodeTypeId])
+  @@map("org_nodes")
+}
